@@ -1,0 +1,104 @@
+# #!/usr/bin/env bash
+# #
+# # i3blocks blocklet script to display wifi signal in dBm
+#
+# if [[ -z "$IFACE" ]] ; then
+#     IFACE="${BLOCK_INSTANCE:-wlan0}"
+# fi
+#
+# USE_PERCENT=${USE_PERCENT:-0}
+#
+# IW=$(which iw || echo "/sbin/iw")
+#
+# if [[ ! -x $IW ]]; then
+# 	echo "No iw binary was found on the system." 1>2
+# 	exit 1
+# fi
+#
+# while getopts p opt; do
+#     case "$opt" in
+#         p) USE_PERCENT=1 ;;
+#     esac
+# done
+#
+# dbm=$($IW dev "$IFACE" link | grep 'dBm$' | grep -Eoe '-[0-9]{2}')
+#
+# [[ -n "$dbm" ]] || exit 1
+#
+# if [[ $USE_PERCENT -eq 0 ]]; then
+#     echo "$dbm" dBm
+#     echo "$dbm"
+# else
+#     if [[ "$dbm" -le -100 ]]; then
+#         quality=0
+#     elif [[ $dbm -ge -50 ]]; then
+#         quality=100
+#     else
+#         quality=$((2 * (dbm + 100)))
+#     fi
+#     echo "$quality%"
+#     echo "$quality%"
+# fi
+#
+# if [[ $dbm -ge -55 ]]; then
+# 	echo "#00FF00"
+# elif [[ $dbm -ge -60 ]]; then
+# 	echo "#CCFF00"
+# elif [[ $dbm -ge -70 ]]; then
+# 	echo "#FFFF00"
+# elif [[ $dbm -ge -80 ]]; then
+# 	echo "#FFAA00"
+# else
+# 	echo "#FF0000"
+# fi
+#
+#
+
+#!/usr/bin/env bash
+
+IFACE="${BLOCK_INSTANCE:-wlan0}"
+IW=$(which iw || echo "/sbin/iw")
+
+# Extrai apenas o número (ex: -71) e remove espaços
+dbm=$($IW dev "$IFACE" link | grep 'dBm$' | grep -Eoe '-[0-9]{2}' | tr -d ' ')
+
+# Se não encontrar sinal
+if [[ -z "$dbm" ]]; then
+    echo "󰤮 Off"
+    echo "Off"
+    echo "#FFBB00"
+    exit 0
+fi
+
+# Converte para valor absoluto para facilitar a lógica (opcional, mas evita erros de sinal)
+# Se -71 vira 71, a lógica inverte: quanto MAIOR o número, PIOR o sinal.
+val=${dbm#-} 
+
+# Lógica de Internet (Ping rápido)
+if ! ping -c 1 -W 1 8.8.8.8 > /dev/null 2>&1; then
+    icon="󰤭"
+    color="#FF0000"
+else
+    # Lógica baseada no valor absoluto (val)
+    # -55dBm -> 55 | -65dBm -> 65 | -75dBm -> 75
+    if [ "$val" -le 55 ]; then
+        icon="󰤨 "  # Ótimo (0 a -55)
+        color="#00FF00"
+    elif [ "$val" -le 65 ]; then
+        icon="󰤥 "  # Bom (-56 a -65)
+        color="#CCFF00"
+    elif [ "$val" -le 75 ]; then
+        icon="󰤢 "  # Médio (-66 a -75) -> Aqui deve entrar o seu -71
+        color="#FFFF00"
+    elif [ "$val" -le 85 ]; then
+        icon="󰤟 "  # Fraco (-76 a -85)
+        color="#FFAA00"
+    else
+        icon="󰤯 "  # Muito ruim (Pior que -85)
+        color="#FF0000"
+    fi
+fi
+
+echo "$icon $dbm dBm"
+echo "$dbm"
+echo "$color"

@@ -1,0 +1,84 @@
+command=$SCRIPT_DIR/$BLOCK_NAME
+separator_block_width=15
+markup=none
+
+# CAPS indicator
+[keyindicator]
+command=$SCRIPT_DIR/keyindicator/keyindicator
+markup=pango
+interval=once
+signal=11
+separator=false
+
+# Volume indicator
+[volume]
+command=$SCRIPT_DIR/volume/volume
+# label=󰕾 
+label=VOL 
+interval=once
+signal=10
+separator=false
+
+# brightness
+# [brightness]
+# command=$SCRIPT_DIR/brightness/bin/brightness -a /sys/class/backlight/intel_backlight/actual_brightness -m /sys/class/backlight/intel_backlight/max_brightness
+# interval=persist
+# label=󰃠 
+# separator=false
+
+
+# CPU usage
+[cpu_usage]
+command=$SCRIPT_DIR/cpu_usage/cpu_usage
+# label= 
+label=CPU 
+interval=5
+separator=false
+
+[temperature]
+command=$SCRIPT_DIR/temperature/temperature
+# label=
+color=#ffffff
+interval=5
+separator=false
+
+# Memory usage
+[memory]
+# label=
+label=MEM
+command=$SCRIPT_DIR/memory/memory
+separator=false
+interval=5
+
+
+# # wifi
+# [wlan-dbm]
+# command=$SCRIPT_DIR/wlan-dbm/wlan-dbm
+# instance=wlp2s0
+# interval=3
+# separator=false
+
+# Battery indicator
+# [battery]
+# command=$SCRIPT_DIR/battery/battery
+# # label=⚡
+# interval=15
+# separator=false
+
+[battery2]
+command=$SCRIPT_DIR/battery2/battery2
+markup=pango
+interval=30
+separator=false
+
+
+# calendar
+[calendar]
+command=$SCRIPT_DIR/calendar/calendar
+interval=1
+# label= 
+separator=false
+
+# [spacer]
+# full_text= 
+# separator_block_width=1
